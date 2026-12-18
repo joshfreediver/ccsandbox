@@ -326,7 +326,7 @@
           const next = mutator(list);
           await pushRemote(next, sha, message);
           applyList(next);
-          setStatus("Saved to GitHub", "ok");
+          setStatus(" ", "ok");
           return;
         } catch (e) {
           if (e.conflict && attempt < 3) continue;
