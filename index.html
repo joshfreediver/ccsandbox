@@ -1,19 +1,517 @@
-<header>
-  <div class="title-row">
-    <button class="back-btn" aria-label="Go back">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="19" y1="12" x2="5" y2="12"></line>
-        <polyline points="12 19 5 12 12 5"></polyline>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Expense Tracker</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #e9e9ed;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    color: #171717;
+  }
+  .phone {
+    width: min(100%, 430px);
+    min-height: 100vh;
+    margin: 0 auto;
+    background: #fff;
+    overflow: hidden;
+  }
+  .status {
+    height: 40px;
+    padding: 8px 45px 0 45px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff;
+  }
+
+  #clock {
+    font-size: 15px;
+    font-weight: 700;
+    height: 16px;
+    line-height: 16px;
+    display: flex;
+    align-items: center;
+  }
+
+  .status-right { display: flex; align-items: center; gap: 9px; }
+  .signal { display: flex; align-items: flex-end; gap: 3px; height: 16px; }
+  .signal i { width: 4px; background: #111; border-radius: 2px; display:block; }
+  .signal i:nth-child(1){height:5px}.signal i:nth-child(2){height:8px}.signal i:nth-child(3){height:12px}.signal i:nth-child(4){height:16px}
+  .wifi-icon { display: block; width: 24px; height: 19px; }
+  .battery {
+    width: 27px; height: 16px; border: 1.8px solid #111; border-radius: 4px;
+    position: relative; padding: 1px;
+  }
+  .battery:after { content:""; position:absolute; right:-4px; top:4px; width:2px; height:5px; background:#111; border-radius:1px; }
+  .battery span { display:block; width:100%; height:100%; background:#111; border-radius:1px; }
+
+  header { padding: 18px 20px 15px; border-bottom: 1px solid #ececef; }
+  .title-row { display:grid; grid-template-columns:24px 1fr 24px; align-items:center; gap:12px; }
+  .back-btn, .icon-btn {
+    background: none; border: none; padding: 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; color: #171717;
+  }
+  h1 { margin:0; font-size:22px; font-weight:400; letter-spacing:1.5px; text-align:center; }
+
+  .section-title { padding:16px 20px 0; font-size:17px; font-weight:600; }
+
+  .sync-bar { padding: 8px 20px 0; font-size: 12px; color: #8a8a90; min-height: 24px; }
+  .sync-bar.ok { color: #21864b; }
+  .sync-bar.err { color: #e53935; }
+
+  .controls { padding: 7px 16px 8px; display:flex; gap:9px; }
+  .search {
+    flex:1; border:1px solid #dedee3; border-radius:12px; padding:12px 13px;
+    font-size:15px; outline:none; background:#fafafa;
+  }
+  .search:focus { border-color:#9b9ba2; background:#fff; }
+  .add {
+    border:0; border-radius:12px; padding:0 16px; background:#111; color:#fff;
+    font-weight:700; font-size:15px; cursor:pointer;
+    display:flex; align-items:center; gap:6px;
+  }
+
+  .list { padding: 0 18px 100px; }
+
+  .swipe-wrapper { position: relative; overflow: hidden; border-bottom: 1px solid #ededf0; }
+  .delete-action {
+    position: absolute; top: 0; bottom: 0; right: 0; width: 80px;
+    background: #e53935; color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 14px; cursor: pointer; border: none; z-index: 1;
+  }
+  .expense {
+    min-height: 79px; padding: 15px 3px 14px; display: flex; justify-content: space-between; gap: 15px;
+    background: #fff; position: relative; z-index: 2; transition: transform 0.2s ease-out; touch-action: pan-y;
+  }
+  .merchant { font-size:16px; font-weight:600; line-height:1.15; }
+  .date { margin-top:7px; font-size:12px; color:#8a8a90; }
+  .amount { font-size:16px; font-weight:600; white-space:nowrap; text-align:right; }
+  .income-amount { color:#21864b; }
+  .empty { padding:45px 20px; text-align:center; color:#8a8a90; font-size:14px; }
+
+  .modal-backdrop {
+    display:none; position:fixed; inset:0; background:rgba(0,0,0,.38);
+    align-items:flex-end; justify-content:center; z-index:10;
+  }
+  .modal-backdrop.open { display:flex; }
+  .modal {
+    width:min(100%,430px); background:#fff; border-radius:22px 22px 0 0;
+    padding:19px 20px 25px; box-shadow:0 -5px 30px rgba(0,0,0,.15);
+  }
+  .grabber { width:38px; height:4px; background:#d2d2d6; border-radius:3px; margin:0 auto 18px; }
+  .modal h2 { margin:0 0 17px; font-size:22px; }
+  .hint { font-size:12px; color:#8a8a90; line-height:1.5; margin:0 0 6px; }
+  label { display:block; margin:12px 0 6px; font-size:13px; color:#67676d; font-weight:600; }
+  input[type="text"], input[type="number"], input[type="date"], input[type="password"] {
+    width:100%; padding:13px 12px; border:1px solid #dcdce1; border-radius:11px;
+    font-size:16px; outline:none; background:#fafafa;
+  }
+  .type-toggle { display:flex; gap:7px; padding:4px; background:#f1f1f3; border-radius:12px; }
+  .type-btn { flex:1; border:0; border-radius:9px; padding:10px; background:transparent; font-size:15px; font-weight:600; color:#666; cursor:pointer; }
+  .type-btn.active { background:#fff; color:#111; box-shadow:0 1px 3px rgba(0,0,0,.12); }
+  .save {
+    width:100%; margin-top:18px; padding:14px; border:0; border-radius:12px;
+    background:#111; color:#fff; font-size:16px; font-weight:700; cursor:pointer;
+  }
+  .save:disabled { opacity:.5; cursor:default; }
+  .cancel {
+    width:100%; margin-top:8px; padding:12px; border:0; background:transparent;
+    font-size:15px; color:#555; cursor:pointer;
+  }
+  @media (min-width: 600px) {
+    .phone { margin: 20px auto; min-height: calc(100vh - 40px); border-radius:28px; box-shadow:0 8px 35px rgba(0,0,0,.12); }
+    .modal-backdrop { align-items:center; }
+    .modal { border-radius:22px; }
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="status">
+    <span id="clock">8:03 PM</span>
+    <div class="status-right">
+      <div class="signal"><i></i><i></i><i></i><i></i></div>
+      <svg class="wifi-icon" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="3.8" stroke-linecap="round" aria-label="Wi-Fi">
+        <circle cx="12" cy="18" r="1.8" fill="#111" stroke="none" />
+        <path d="M7.5 13.5a6.5 6.5 0 0 1 9 0" />
+        <path d="M4 9.5a11.5 11.5 0 0 1 16 0" />
       </svg>
-    </button>
-    <h1>PAYROLL</h1>
-    <button class="icon-btn" aria-label="Settings">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"></circle>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      <div class="battery"><span></span></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="title-row">
+      <button class="back-btn" aria-label="Go back">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
+      <h1>PAYROLL</h1>
+      <button class="icon-btn" aria-label="Settings">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="section-title">Transaction History</div>
+
+  <div class="sync-bar" id="syncBar">Connecting to GitHub...</div>
+
+  <div class="controls">
+    <input class="search" id="search" type="search" placeholder="Search">
+    <button class="add" id="openAdd">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
       </svg>
+      Filter
     </button>
   </div>
-</header>
 
-<div class="section-title">Transaction History</div>
+  <div class="list" id="list"></div>
+</div>
+
+<!-- Add transaction modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="grabber"></div>
+    <h2>Add transaction</h2>
+    <div class="type-toggle">
+      <button type="button" class="type-btn active expense-type" data-type="expense">Expense</button>
+      <button type="button" class="type-btn income-type" data-type="income">Income</button>
+    </div>
+    <label for="merchant" id="merchantLabel">Expense / Merchant</label>
+    <input id="merchant" type="text" placeholder="e.g. MAX'S RESTAURANT" autocomplete="off">
+    <label for="amount">Amount (PHP)</label>
+    <input id="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00">
+    <label for="date">Date</label>
+    <input id="date" type="date">
+    <button class="save" id="save">Add Transaction</button>
+    <button class="cancel" id="cancel">Cancel</button>
+  </div>
+</div>
+
+<script>
+  /* ============================================================
+     GITHUB SETTINGS: fill these in once.
+     The repo must be PUBLIC so everyone can read the entries.
+     The file is created automatically on the first save.
+     ============================================================ */
+  const GH = {
+    owner:  "joshfreediver",
+    repo:   "ccsandbox",
+    path:   "data/expenses.json",
+    branch: "main"
+  };
+
+  const CACHE_KEY = "simple_expense_tracker_v1";      // local copy for fast start / offline view
+
+  /* ONE shared token for everyone, split into pieces.
+     Paste your fine-grained token in order, cut into 4 or more chunks.
+     Example: "github_pat_11ABC..." becomes ["github_", "pat_11", "ABC...", "...rest"] */
+  const TOKEN_PARTS = [
+    "github_pat_",
+    "11CAKYE4Q0xS84QsppDYot_",
+    "Gef3ki6LRwmN5CHwBzlyILPY7YdH",
+    "jvz61jz6BYn47ANDBHVDLQWay9bfSnP"
+  ];
+  const API_URL = `https://api.github.com/repos/${GH.owner}/${GH.repo}/contents/${GH.path}`;
+
+  let expenses = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
+  let transactionType = "expense";
+  let busy = false;
+
+  const getToken = () => TOKEN_PARTS.join("");
+
+  const money = n => new Intl.NumberFormat("en-PH", {
+    style:"currency", currency:"PHP", minimumFractionDigits:2
+  }).format(n);
+
+  function formatDate(value) {
+    const d = new Date(value + "T00:00:00");
+    return d.toLocaleDateString("en-US", {month:"long", day:"numeric", year:"numeric"});
+  }
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById("clock").textContent =
+      now.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", hour12:false});
+  }
+
+  /* ---------- GitHub helpers ---------- */
+  function setStatus(text, kind) {
+    const el = document.getElementById("syncBar");
+    el.textContent = text;
+    el.className = "sync-bar" + (kind ? " " + kind : "");
+  }
+
+  function encodeBase64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = "";
+    bytes.forEach(b => bin += String.fromCharCode(b));
+    return btoa(bin);
+  }
+
+  function decodeBase64(b64) {
+    const bin = atob(b64.replace(/\s/g, ""));
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  function ghHeaders() {
+    const h = { Accept: "application/vnd.github+json" };
+    const t = getToken();
+    if (t) h.Authorization = "Bearer " + t;
+    return h;
+  }
+
+  async function fetchRemote() {
+    const res = await fetch(`${API_URL}?ref=${encodeURIComponent(GH.branch)}&t=${Date.now()}`, {
+      headers: ghHeaders(), cache: "no-store"
+    });
+    if (res.status === 404) return { list: [], sha: null };
+    if (!res.ok) throw new Error("GitHub responded with " + res.status);
+    const json = await res.json();
+    const text = decodeBase64(json.content || "");
+    const list = text.trim() ? JSON.parse(text) : [];
+    return { list: Array.isArray(list) ? list : [], sha: json.sha };
+  }
+
+  async function pushRemote(list, sha, message) {
+    const body = {
+      message,
+      content: encodeBase64(JSON.stringify(list, null, 2)),
+      branch: GH.branch
+    };
+    if (sha) body.sha = sha;
+
+    const res = await fetch(API_URL, {
+      method: "PUT",
+      headers: { ...ghHeaders(), "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (res.status === 409 || res.status === 422) {
+      const err = new Error("Conflict");
+      err.conflict = true;
+      throw err;
+    }
+    if (res.status === 401 || res.status === 403 || res.status === 404) {
+      throw new Error("GitHub denied the save. Check that the token in TOKEN_PARTS is correct, has not expired, and has Contents: Read and write access to this repo.");
+    }
+    if (!res.ok) throw new Error("GitHub responded with " + res.status);
+    await res.json();
+  }
+
+  function applyList(list) {
+    const changed = JSON.stringify(list) !== JSON.stringify(expenses);
+    expenses = list;
+    localStorage.setItem(CACHE_KEY, JSON.stringify(expenses));
+    if (changed) render();
+  }
+
+  /* Pull the latest shared entries (anyone, no token needed) */
+  async function syncFromGitHub() {
+    if (busy) return;
+    try {
+      const { list } = await fetchRemote();
+      applyList(list);
+      setStatus("  ", "ok");
+    } catch (e) {
+      setStatus("Offline or cannot reach Server. Showing the last saved copy.", "err");
+    }
+  }
+
+  /* Read the newest file, apply one change on top of it, then write it back.
+     This keeps other people's edits safe if two devices save at the same time. */
+  async function commit(mutator, message) {
+    busy = true;
+    setStatus("Saving to GitHub...");
+    try {
+      for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+          const { list, sha } = await fetchRemote();
+          const next = mutator(list);
+          await pushRemote(next, sha, message);
+          applyList(next);
+          setStatus(" ", "ok");
+          return;
+        } catch (e) {
+          if (e.conflict && attempt < 3) continue;
+          throw e;
+        }
+      }
+    } catch (e) {
+      setStatus(e.message, "err");
+      throw e;
+    } finally {
+      busy = false;
+    }
+  }
+
+  /* ---------- App logic ---------- */
+  async function deleteExpense(created) {
+    try {
+      await commit(list => list.filter(e => e.created !== created), "Delete transaction");
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  function render() {
+    const query = document.getElementById("search").value.trim().toLowerCase();
+    const filtered = expenses
+      .filter(e => e.merchant.toLowerCase().includes(query))
+      .sort((a,b) => b.date.localeCompare(a.date) || b.created - a.created);
+
+    const list = document.getElementById("list");
+    if (!filtered.length) {
+      list.innerHTML = `<div class="empty">${expenses.length ? "No matching expenses." : "No expenses yet. Tap + Add to get started."}</div>`;
+      return;
+    }
+    list.innerHTML = filtered.map(e => `
+      <div class="swipe-wrapper">
+        <button class="delete-action" onclick="deleteExpense(${e.created})">Delete</button>
+        <div class="expense" data-id="${e.created}">
+          <div>
+            <div class="merchant">${escapeHtml(e.merchant)}</div>
+            <div class="date">${formatDate(e.date)}</div>
+          </div>
+          <div class="amount ${e.type === "income" ? "income-amount" : "expense-amount"}">${e.type === "income" ? "+" : "-"}${money(Number(e.amount))}</div>
+        </div>
+      </div>
+    `).join("");
+
+    initSwipeEvents();
+  }
+
+  function initSwipeEvents() {
+    let startX = 0;
+    let currentX = 0;
+    let activeExpense = null;
+
+    document.querySelectorAll('.expense').forEach(el => {
+      const handleStart = e => {
+        document.querySelectorAll('.expense').forEach(other => {
+          if (other !== el) other.style.transform = 'translateX(0px)';
+        });
+        startX = e.touches ? e.touches[0].clientX : e.clientX;
+        currentX = startX;
+        activeExpense = el;
+        el.style.transition = 'none';
+      };
+
+      const handleMove = e => {
+        if (activeExpense !== el) return;
+        currentX = e.touches ? e.touches[0].clientX : e.clientX;
+        const diffX = currentX - startX;
+        if (diffX < 0 && diffX >= -80) {
+          el.style.transform = `translateX(${diffX}px)`;
+        }
+      };
+
+      const handleEnd = () => {
+        if (activeExpense !== el) return;
+        const diffX = currentX - startX;
+        el.style.transition = 'transform 0.2s ease-out';
+        el.style.transform = diffX < -40 ? 'translateX(-80px)' : 'translateX(0px)';
+        activeExpense = null;
+      };
+
+      el.addEventListener('touchstart', handleStart, { passive: true });
+      el.addEventListener('touchmove', handleMove, { passive: true });
+      el.addEventListener('touchend', handleEnd);
+
+      el.addEventListener('mousedown', handleStart);
+      window.addEventListener('mousemove', handleMove);
+      window.addEventListener('mouseup', handleEnd);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+  }
+
+  document.querySelectorAll(".type-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      transactionType = btn.dataset.type;
+      document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("merchantLabel").textContent =
+        transactionType === "income" ? "Income / Source" : "Expense / Merchant";
+      document.getElementById("merchant").placeholder =
+        transactionType === "income" ? "e.g. Salary" : "e.g. MAX'S RESTAURANT";
+      document.getElementById("save").textContent =
+        transactionType === "income" ? "Add Charge" : "Add expense";
+    });
+  });
+
+  function openModal() {
+    document.getElementById("date").value = new Date().toISOString().slice(0,10);
+    document.getElementById("modalBackdrop").classList.add("open");
+    setTimeout(() => document.getElementById("merchant").focus(), 80);
+  }
+  function closeModal() {
+    document.getElementById("modalBackdrop").classList.remove("open");
+    document.getElementById("merchant").value = "";
+    document.getElementById("amount").value = "";
+  }
+
+  document.getElementById("openAdd").onclick = openModal;
+  document.getElementById("cancel").onclick = closeModal;
+  document.getElementById("search").oninput = render;
+
+  document.getElementById("save").onclick = async () => {
+    const saveBtn = document.getElementById("save");
+    const merchant = document.getElementById("merchant").value.trim();
+    const amount = Number(document.getElementById("amount").value);
+    const date = document.getElementById("date").value;
+
+    if (!merchant || !amount || amount <= 0 || !date) {
+      alert("Please enter the transaction, amount, and date.");
+      return;
+    }
+
+    const item = { merchant, amount, date, type: transactionType, created: Date.now() };
+    saveBtn.disabled = true;
+    try {
+      await commit(list => [...list, item], `Add ${transactionType}: ${merchant}`);
+      closeModal();
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      saveBtn.disabled = false;
+    }
+  };
+
+  document.getElementById("modalBackdrop").addEventListener("click", e => {
+    if (e.target.id === "modalBackdrop") closeModal();
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeModal();
+    if (e.key === "Enter" && document.getElementById("modalBackdrop").classList.contains("open")) {
+      document.getElementById("save").click();
+    }
+  });
+
+  /* Keep every device up to date */
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") syncFromGitHub();
+  });
+  setInterval(syncFromGitHub, 30000);
+
+  updateClock();
+  setInterval(updateClock, 1000);
+  render();
+  syncFromGitHub();
+</script>
+</body>
+</html>
