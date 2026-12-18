@@ -89,5 +89,12 @@
     "date": "2026-12-17",
     "type": "expense",
     "created": 1797564876804
+  },
+  {
+    "merchant": "LUXOTTICA USA",
+    "amount": 32169.08,
+    "date": "2026-12-18",
+    "type": "expense",
+    "created": 1797565378851
   }
 ]
