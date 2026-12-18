@@ -75,6 +75,14 @@
     display:flex; align-items:center; gap:6px;
   }
 
+  .download-wrap { display:flex; justify-content:center; padding: 4px 16px 12px; }
+  .download-btn {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    border:1px solid #dedee3; border-radius:12px; padding:11px 18px;
+    background:#fff; color:#171717; font-size:15px; font-weight:600; cursor:pointer;
+  }
+  .download-btn:active { background:#f4f4f6; }
+
   .list { padding: 0 18px 100px; }
 
   .swipe-wrapper { position: relative; overflow: hidden; border-bottom: 1px solid #ededf0; }
@@ -173,6 +181,17 @@
         <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
       </svg>
       Filter
+    </button>
+  </div>
+
+  <div class="download-wrap">
+    <button class="download-btn" id="downloadStatement">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <line x1="12" y1="15" x2="12" y2="3"></line>
+      </svg>
+      Download Statement
     </button>
   </div>
 
