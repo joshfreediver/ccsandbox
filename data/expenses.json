@@ -75,5 +75,12 @@
     "date": "2026-12-16",
     "type": "expense",
     "created": 1797564617485
+  },
+  {
+    "merchant": "INSTAPAY TRANSFER",
+    "amount": 15550,
+    "date": "2026-12-16",
+    "type": "income",
+    "created": 1797564760651
   }
 ]
