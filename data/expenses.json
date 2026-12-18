@@ -40,5 +40,12 @@
     "date": "2026-11-26",
     "type": "income",
     "created": 1797563950884
+  },
+  {
+    "merchant": "JEFFREY POYOT",
+    "amount": 3220,
+    "date": "2026-12-01",
+    "type": "expense",
+    "created": 1797564368806
   }
 ]
