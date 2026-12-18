@@ -308,7 +308,7 @@
     try {
       const { list } = await fetchRemote();
       applyList(list);
-      setStatus(" Hub", "ok");
+      setStatus("  ", "ok");
     } catch (e) {
       setStatus("Offline or cannot reach Server. Showing the last saved copy.", "err");
     }
