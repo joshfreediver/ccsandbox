@@ -308,9 +308,9 @@
     try {
       const { list } = await fetchRemote();
       applyList(list);
-      setStatus("Synced with GitHub", "ok");
+      setStatus(" Hub", "ok");
     } catch (e) {
-      setStatus("Offline or cannot reach GitHub. Showing the last saved copy.", "err");
+      setStatus("Offline or cannot reach Server. Showing the last saved copy.", "err");
     }
   }
 
