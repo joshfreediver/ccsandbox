@@ -12,5 +12,12 @@
     "date": "2026-09-15",
     "type": "expense",
     "created": 1797562822379
+  },
+  {
+    "merchant": "HARBOUR CITY, TAGBILARAN, PH",
+    "amount": 822.29,
+    "date": "2026-09-16",
+    "type": "expense",
+    "created": 1797562856628
   }
 ]
