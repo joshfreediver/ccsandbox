@@ -40,12 +40,5 @@
     "date": "2026-11-26",
     "type": "income",
     "created": 1797563950884
-  },
-  {
-    "merchant": "payment thank you",
-    "amount": 100,
-    "date": "2026-12-18",
-    "type": "income",
-    "created": 1797564213661
   }
 ]
