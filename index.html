@@ -204,10 +204,10 @@
     <div class="grabber"></div>
     <h2>Add transaction</h2>
     <div class="type-toggle">
-      <button type="button" class="type-btn active expense-type" data-type="expense">Expense</button>
-      <button type="button" class="type-btn income-type" data-type="income">Income</button>
+      <button type="button" class="type-btn active expense-type" data-type="expense">Charge</button>
+      <button type="button" class="type-btn income-type" data-type="income">Payment</button>
     </div>
-    <label for="merchant" id="merchantLabel">Expense / Merchant</label>
+    <label for="merchant" id="merchantLabel">Charge / Merchant</label>
     <input id="merchant" type="text" placeholder="e.g. MAX'S RESTAURANT" autocomplete="off">
     <label for="amount">Amount (PHP)</label>
     <input id="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00">
@@ -392,7 +392,7 @@
 
     const list = document.getElementById("list");
     if (!filtered.length) {
-      list.innerHTML = `<div class="empty">${expenses.length ? "No matching expenses." : "No expenses yet. Tap + Add to get started."}</div>`;
+      list.innerHTML = `<div class="empty">${expenses.length ? "No matching transactions." : "No transactions yet. Tap + Add to get started."}</div>`;
       return;
     }
     list.innerHTML = filtered.map(e => `
@@ -464,11 +464,11 @@
       document.querySelectorAll(".type-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       document.getElementById("merchantLabel").textContent =
-        transactionType === "income" ? "Income / Source" : "Expense / Merchant";
+        transactionType === "income" ? "Payment / Source" : "Charge / Merchant";
       document.getElementById("merchant").placeholder =
         transactionType === "income" ? "e.g. Salary" : "e.g. MAX'S RESTAURANT";
       document.getElementById("save").textContent =
-        transactionType === "income" ? "Add Charge" : "Add expense";
+        transactionType === "income" ? "Add Payment" : "Add Charge";
     });
   });
 
