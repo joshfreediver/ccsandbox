@@ -82,5 +82,12 @@
     "date": "2026-12-16",
     "type": "income",
     "created": 1797564760651
+  },
+  {
+    "merchant": "TOYOTA FINANCIA...XXXXX59371",
+    "amount": 15533,
+    "date": "2026-12-17",
+    "type": "expense",
+    "created": 1797564876804
   }
 ]
