@@ -68,5 +68,12 @@
     "date": "2026-12-14",
     "type": "expense",
     "created": 1797564546605
+  },
+  {
+    "merchant": "SHOPEE CREDIT CASHLOAN",
+    "amount": 3071,
+    "date": "2026-12-16",
+    "type": "expense",
+    "created": 1797564617485
   }
 ]
