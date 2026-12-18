@@ -19,5 +19,12 @@
     "date": "2026-09-16",
     "type": "expense",
     "created": 1797562856628
+  },
+  {
+    "merchant": "CASH PAYMENT - THANK YOU - BAYAD CENTER",
+    "amount": 33402.11,
+    "date": "2026-09-17",
+    "type": "income",
+    "created": 1797562978997
   }
 ]
