@@ -61,5 +61,12 @@
     "date": "2026-12-07",
     "type": "expense",
     "created": 1797564490003
+  },
+  {
+    "merchant": "SPX",
+    "amount": 1174,
+    "date": "2026-12-14",
+    "type": "expense",
+    "created": 1797564546605
   }
 ]
